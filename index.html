@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>仕込みナビ</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#1f1712,#fff6ea);--card:light-dark(#fff,#2b211b);--line:light-dark(#1f171226,#fff6ea33);--base:light-dark(#fff,#19120e);--hot:#d8321f;--c:#ffd95a;--g:light-dark(var(--c),color-mix(in srgb,var(--c) 20%,#19120e))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--g);color:var(--ink);font:17px/1.5 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;transition:background .25s}
+button{font:inherit;font-weight:700;color:inherit;border:0;border-radius:14px;min-height:48px;padding:6px 14px;background:var(--card);touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible{outline:4px solid var(--hot);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;align-items:center}
+#ph{display:flex;gap:4px;flex:1 1 300px}#ph button{flex:1;padding:4px;background:none;border-radius:12px;white-space:nowrap}
+#ph [aria-pressed=true]{background:var(--ink);color:var(--base)}
+.sv{display:flex;align-items:center;gap:4px;background:var(--card);border-radius:14px;flex:none}.sv button{width:48px;font-size:24px;padding:0}.sv output{font-weight:800;min-width:4.6em;text-align:center}
+main{flex:1;overflow-y:auto;padding:4px 16px 12px;display:grid;gap:14px 32px;align-content:safe center;width:100%;max-width:1240px;margin:auto}
+#pic{height:clamp(54px,12vh,130px);display:grid;grid-template-rows:1fr 1.3fr 1fr;max-width:620px}
+#pic i{display:block;background:#fffaf0;border:4px solid #b5672c;box-shadow:inset 0 -5px 0 #f1dfc0}
+#pic i:first-child{border-bottom:0;border-radius:18px 18px 0 0}#pic i:last-child{border-top:0;border-radius:0 0 12px 12px}
+#pic b{background:var(--c);margin:0 -5px;border-radius:9px;filter:saturate(1.15) brightness(.9);display:flex}
+#pic b s{flex:1}#pic b s:first-child{border-radius:9px 0 0 9px}#pic b s:last-child{border-radius:0 9px 9px 0}
+#where{font-weight:700;margin:0}
+h1{font-size:clamp(27px,5.4vw,50px);line-height:1.25;margin:4px 0 0;font-weight:800;text-wrap:pretty;word-break:auto-phrase}
+#hint{margin:10px 0 0;max-width:44em}
+#am{list-style:none;margin:0;padding:2px 18px;background:var(--card);border-radius:18px;align-self:center}
+#am:empty{display:none}
+#am li,.am li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}#am li:first-child{border:0}
+#am strong{font-size:clamp(24px,4vw,36px);line-height:1.15;text-align:right;flex:none}
+small{font-size:14px;font-weight:500}.k{display:inline-block;background:var(--hot);color:#fff;border-radius:6px;padding:0 7px;font-size:13px;font-weight:700;margin-left:6px}
+#tm{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px}#tm:not(:empty){padding-bottom:10px}
+#tm button{flex:1 1 200px;display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:var(--base);font-size:18px}#tm b{font-size:28px;font-variant-numeric:tabular-nums}
+#tm .ring{background:var(--hot);color:#fff;min-height:84px;flex-basis:100%}
+footer{background:var(--card);padding:10px 16px max(12px,env(safe-area-inset-bottom));display:grid;gap:10px}
+#say{margin:0;min-height:1.5em;font-weight:600;font-size:15px}
+.bt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;max-width:1240px;width:100%;margin:auto}
+.bt button{background:var(--g);min-height:64px;padding:4px}
+#next{grid-column:1/-1;min-height:clamp(96px,17vh,170px);font-size:clamp(34px,7vw,56px);background:var(--ink);color:var(--base);border-radius:22px}
+#mic[aria-pressed=true]{background:var(--hot);color:#fff}
+form{display:flex;gap:8px}form input{flex:1;font:inherit;font-size:17px;min-height:48px;border:2px solid var(--line);border-radius:14px;padding:0 14px;background:var(--base);color:var(--ink)}
+#st{background:var(--hot);color:#fff;margin-top:12px;font-size:20px;min-height:60px;padding:6px 24px}
+[hidden]{display:none!important}
+dialog{border:0;padding:0;width:min(760px,100vw);max-width:none;height:100%;max-height:none;margin:0 0 0 auto;background:var(--base);color:var(--ink)}dialog::backdrop{background:#0008}
+dialog>div{padding:12px 18px 40px}.top{position:sticky;top:0;background:var(--base);display:flex;gap:8px;padding:12px 0;z-index:1}.top button{border:2px solid var(--line)}.top [aria-pressed=true]{background:var(--ink);color:var(--base)}
+#x{margin-left:auto}dialog h2{font-size:22px;margin:22px 0 6px}dialog ul,dialog ol{list-style:none;margin:0;padding:0}
+#ls li button{width:100%;text-align:left;font-weight:500;background:none;border-top:1px solid var(--line);border-radius:0;padding:10px 0}#ls [aria-current]{font-weight:800;background:var(--g);padding-left:12px}
+@media(min-width:760px){main.two{grid-template-columns:1.25fr 1fr}#pic{grid-column:1}.two #am{grid-column:2;grid-row:1/3}.bt{grid-template-columns:repeat(3,1fr) 2.4fr}#next{grid-column:auto}.bt button{min-height:120px;font-size:20px}#next{order:9;font-size:52px}}
+@media(max-width:759px){#pic{display:none}main{gap:10px}footer{padding-top:8px;gap:8px}#next{min-height:clamp(84px,15vh,130px)}.bt{gap:8px}.bt button{min-height:60px}.sv{flex:1 0 190px;justify-content:space-between}#f:not(.need){display:none}#am{padding:0 14px}#am li{padding:5px 0}#am strong{font-size:23px}#tm button{min-height:44px;font-size:16px}#tm b{font-size:23px}}
+.many{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}#am.many li{padding:5px 0;gap:6px;border-top:0;border-bottom:1px solid var(--line)}#am.many strong{font-size:clamp(19px,2.6vw,28px)}#am.many small{display:none}#am.many span{font-size:clamp(13px,1.6vw,17px);line-height:1.3}
+@media(max-width:759px){.many{column-gap:14px}#am.many li{padding:3px 0}}
+@media(max-width:759px) and (max-height:600px){#next{min-height:72px}.bt button{min-height:50px}}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
+#su{position:fixed;inset:0;z-index:5;background:var(--base);display:grid;gap:16px;align-content:center;justify-items:stretch;padding:24px max(24px,calc(50vw - 280px))}#su h2,#su p{margin:0}#su label{display:grid;gap:6px;font-weight:700}#su button{background:var(--ink);color:var(--base);min-height:60px}#tm .ring{order:-1;min-height:60px}@media(max-height:820px){#pic{display:none}}#src{margin:0;font-size:14px;grid-column:1/-1}@media(max-width:759px){#tm button:not(.ring){flex:1 1 0;flex-direction:column;justify-content:center;gap:0;padding:4px;font-size:14px;line-height:1.3}#tm button:not(.ring) span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tm .ring{min-height:60px}}#src.bad{font-weight:700}#hint b{font-weight:700}
+.wide{width:100%;border:2px solid var(--line);margin:8px 0}textarea{width:100%;font:15px/1.6 inherit;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px}.wn li{padding:8px 0;border-top:1px solid var(--line)}
+</style></head><body>
+<header><div id="ph"></div><div class="sv"><button id="mi" aria-label="3人前減らす">−</button><output id="sv"></output><button id="pl" aria-label="3人前増やす">＋</button></div><button id="open">一覧</button></header>
+<main id="mn"><div id="pic" aria-hidden="true"><i></i><b></b><i></i></div><section aria-live="polite"><p id="where"></p><h1 id="tx"></h1><p id="hint"></p><button id="st"></button></section><ul id="am"></ul><p id="src"></p></main>
+<div id="tm"></div>
+<footer><p id="say" role="status">最初に「声で始める」を1回押せば、あとは触らずに声だけで進められます</p>
+<form id="f"><input id="q" autocomplete="off" enterkeyhint="send" placeholder="例：マヨは何グラム？"><button>聞く</button></form>
+<div class="bt"><button id="mic" aria-pressed="false">声で始める</button><button id="back">戻る</button><button id="again">もう一回</button><button id="next">次へ</button></div></footer>
+<form id="su" hidden><h2>仕込みナビ</h2><p id="sm" role="status"></p><label>ウェブアプリのURL<input id="su1" type="url" required autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label><label>合言葉<input id="su2" required autocomplete="off" autocapitalize="off"></label><button>つなぐ</button></form>
+<dialog id="dl"><div><div class="top"><button id="t1">流れ</button><button id="t2">分量</button><button id="t3">時間</button><button id="x">閉じる</button></div><div id="ls"></div></div></dialog>
+<script>
+{
+// ===== シートを読む形にする =====
+const NAMES={flow:"仕込みの流れ",rec:"アプリ用ルセット"},PHN={事前:"事前",前日:"前日の仕込み",当日:"当日の仕込み"};
+const COLOR=[["ほいっぷ","#ffe88a"],["あんばたー","#d98ba0"],["たまご","#ffc93c"],["つな","#ff9d73"],["はむ","#ff9fb0"],["らぺ","#ff8f2e"],["きゅうり","#9fd65f"]];
+const D={一:1,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9};
+const norm=s=>String(s).normalize("NFKC").toLowerCase().replace(/[\s、。,!?「」]/g,"").replace(/\.(?!\d)/g,"").replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))
+ .replace(/([一二三四五六七八九])?十([一二三四五六七八九])?/g,(_,a,b)=>(a?D[a]:1)*10+(b?D[b]:0)).replace(/[一二三四五六七八九]/g,c=>D[c]);
+const TAG=/【(仮|要確認)[^】]*】/g,strip=s=>s.replace(TAG,"").replace(/。+$/,"").trim();
+function table(rows,need){ // 見出し行の名前で列を探す。列が動いても読める
+ const h=rows.findIndex(r=>need.every(n=>r.includes(n)));if(h<0)throw Error("見出しが見つかりません");
+ const ix=Object.fromEntries(rows[h].map((n,i)=>[n,i]));
+ return rows.slice(h+1).map((r,i)=>({row:h+i+2,raw:r,get:n=>String(r[ix[n]]??"").trim()}))}
+function refs(s){const o=[];for(const m of s.normalize("NFKC").replace(/[~〜～–-]/g,"~").matchAll(/(\d+)(?:~(\d+))?/g))for(let i=+m[1];i<=+(m[2]||m[1]);i++)o.push(i);return o}
+function waitMin(s){if(!s.includes("待ち"))return 0;const m=s.normalize("NFKC").match(/(?:(\d+)時間(半)?)?(?:(\d+)分)?/g).find(x=>x);if(!m)return 0;
+ const x=m.match(/(?:(\d+)時間(半)?)?(?:(\d+)分)?/);return(+x[1]||0)*60+(x[2]?30:0)+(+x[3]||0)}
+function build(data){
+ const warn=[],recs=[];let rec;
+ for(const r of table(data.rec,["手順","タイミング","材料","数量","内容"])){
+  if(!r.raw.some(x=>String(x??"").trim()))continue;
+  const nm=r.raw[0]?String(r.raw[0]).trim():"",n=r.get("手順");
+  if(nm&&(!rec||rec.n!=nm)){rec={n:nm,k:norm(nm),st:{}};rec.c=(COLOR.find(c=>rec.k.includes(c[0]))||[,"#ffd95a"])[1];rec.s=nm.replace(/（.*?）|サンド$/g,"").replace(/^トリュフ風味の/,"").replace(/^アンチョビマヨの/,"");recs.push(rec)}
+  if(!rec||!/^\d+$/.test(n)){warn.push(`「${NAMES.rec}」${r.row}行目に手順の番号がないので、読めません`);continue}
+  if(rec.st[n])warn.push(`${rec.s}の手順${n}が2つあります`);
+  const t=r.get("内容"),q=r.get("数量");
+  rec.st[n]={rec,n:+n,ph:r.get("タイミング"),tool:r.get("道具"),mat:r.get("材料"),q:q&&!isNaN(q)?+q:null,qt:q,u:r.get("単位"),t:strip(t),kari:/【仮/.test(t),chk:/【要確認/.test(t)}}
+ const find=k=>{k=norm(k);return recs.find(r=>r.k.startsWith(k))||recs.find(r=>r.k.includes(k))};
+ const flow=[],used=new Set();
+ for(const r of table(data.flow,["タイミング","順","品名","手順番号","作業"])){
+  const w=r.get("作業"),ph=r.get("タイミング");if(!w||!ph)continue;
+  const f={ph,no:r.get("順"),name:r.get("品名"),w:strip(w),f:r.get("所要時間"),memo:strip(r.get("メモ")),st:[]};
+  const ref=r.get("手順番号"),own=find(f.name),list=[];
+  if(ref&&own&&/^[\d〜~～・、,\s-]+$/.test(ref))list.push([own,ref]);
+  else for(const p of ref.split(/[、,]/)){const m=p.trim().match(/^(\D+?)([\d〜~～・\s-]+)$/);if(!m){if(p.trim())warn.push(`${ph}${f.no}番の「${p.trim()}」が読めません`);continue}const x=find(m[1]);if(x)list.push([x,m[2]]);else warn.push(`${ph}${f.no}番の「${m[1]}」という品が見つかりません`)}
+  f.recs=[...new Set(list.map(l=>l[0]))];f.refs=[];
+  for(const[x,s]of list)for(const n of refs(s)){const st=x.st[n];if(!st){warn.push(`${ph}${f.no}番：${x.s}の手順${n}がありません`);continue}
+   used.add(st);f.refs.push(st);
+   if((st.ph=="仕込み"?"前日":st.ph)!=ph)warn.push(`${ph}${f.no}番：${x.s}の手順${n}は「${st.ph}」の手順です`);
+   // 何品も同じ作業をする行は、1回にまとめて量を足す
+   const same=f.recs.length>1&&f.st.find(y=>y.tool==st.tool&&y.mat==st.mat&&y.u==st.u&&y.t==st.t);
+   if(same){if(st.q!=null)same.q+=st.q;same.recs.push(x)}else f.st.push({...st,recs:[x]})}
+  if(!f.st.length)f.st.push({t:f.w,tool:"",mat:"",q:null,qt:"",u:"",recs:[],self:1});
+  f.min=waitMin(f.f);f.key=[ph,f.name,f.w].join("|");f.s=f.recs.length==1?f.recs[0].s:"全体";f.c=f.recs.length==1?f.recs[0].c:"#ffd95a";flow.push(f)}
+ if(!flow.length||!recs.length)throw Error("手順が読めません");
+ for(const x of recs){const miss=Object.values(x.st).filter(s=>!used.has(s)).map(s=>s.n);if(miss.length)warn.push(`${x.s}の手順${miss.join("、")}が、「${NAMES.flow}」に入っていません`)}
+ flow.forEach((f,i)=>{if(!f.min)return;const re=new RegExp(`(^|\\D)${f.no}(のタイマー|で控えた時刻)`),later=flow.slice(i+1).filter(g=>g.ph==f.ph),l=f.refs.at(-1);
+  const g=later.find(g=>re.test(g.memo))||(l&&later.find(g=>g.refs.some(s=>s.rec==l.rec&&s.n==l.n+1)))||(!l&&later[0]);f.to=g?g.key:null});
+ return{recs,flow,warn,phs:[...new Set(flow.map(f=>f.ph))]}}
+
+// ===== シートの読み込み =====
+// この画面には手順も分量も入っていない。合言葉でシートから読み、控えは端末だけに残す
+const $=i=>document.getElementById(i),KEY="sand-prep-2",DKEY="sand-prep-sheet";
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let M,src={live:0,at:0};
+const stamp=t=>new Date(t).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"});
+const CKEY="sand-prep-link";
+{const h=new URLSearchParams(location.hash.slice(1));if(h.get("u")&&h.get("k")){store.set(CKEY,{u:h.get("u"),k:h.get("k")});history.replaceState(null,"",location.pathname)}}
+let conf=store.get(CKEY);
+async function fetchSheet(){
+ if(!conf)throw{code:"conf"};
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);let r;
+ try{r=await fetch(conf.u,{method:"POST",body:conf.k,signal:c.signal});if(!r.ok)throw Error(r.status);r=await r.json()}catch{throw{code:"net"}}finally{clearTimeout(t)}
+ if(r.error)throw{code:r.error};if(!r.flow||!r.rec)throw{code:"net"};return{flow:r.flow,rec:r.rec,at:Date.now()}}
+function use(d,live){const n=build(d);const k=M&&row()?.key,j=S.j;M=n;src={live,at:d.at};
+ let i=M.flow.findIndex(f=>f.key==(k||S.key));if(i<0)i=Math.max(0,M.flow.findIndex(f=>f.ph==(S.ph||"前日")&&!S.done[f.key]));
+ S.i=i;S.j=Math.min(j||0,row().st.length-1);draw()}
+let loading=0;
+async function load(voice){if(loading)return;loading=1;srcUI("シートを読んでいます");
+ try{const d=await fetchSheet();build(d);use(d,1);store.set(DKEY,d);$("su").hidden=true;
+  if(voice)say("シートを読み直しました。"+warnSay())}
+ catch(e){src.err=e.code=="key"?"合言葉が違います":e.code=="conf"?"つなぎ先が入っていません":e.code=="net"?"シートにつながりません。電波とURLを確かめてください":"シートを読めませんでした（"+(e.message||e.code)+"）";
+  if(!M)setup(src.err);if(voice)say(src.err+"。"+stamp(src.at)+"の控えで続けます")}
+ loading=0;srcUI()}
+const warnSay=()=>M.warn.length?`シートに、つながらない所が${M.warn.length}か所あります。一覧で確かめてください。`:"";
+function setup(m){$("su").hidden=false;$("sm").textContent=m&&conf?m:"シートとつなぎます。最初の1回だけです";$("su1").value=conf?.u||"";$("su2").value=conf?.k||""}
+$("su").onsubmit=e=>{e.preventDefault();conf={u:$("su1").value.trim(),k:$("su2").value.trim()};store.set(CKEY,conf);$("sm").textContent="シートを読んでいます";load()};
+function srcUI(t){const e=$("src");if(!M){e.textContent=t||"";return}e.textContent=t||(src.live?`シートから読みました（${stamp(src.at)}）`:`${stamp(src.at)}の控えで案内しています。${src.err||""}`)+(M.warn.length?`　確認が必要な所：${M.warn.length}`:"");e.className=!t&&(!src.live||M.warn.length)?"bad":""}
+
+// ===== 状態 =====
+let S={n:6,i:0,j:0,key:"",ph:"前日",done:{},ret:null,tm:[],log:{},t0:0,mic:0};
+S={...S,...store.get(KEY)||{}};S.t0=0;
+const save=()=>{const f=row();if(f){S.key=f.key;S.ph=f.ph}store.set(KEY,S)};
+const row=()=>M?.flow[S.i],st=()=>row().st[S.j],inPh=p=>M.flow.filter(f=>f.ph==p),byKey=k=>M.flow.findIndex(f=>f.key==k);
+function tick(){if(S.t0){const f=row(),d=Date.now()-S.t0;if(f)S.log[f.key]=(S.log[f.key]||0)+d}S.t0=0}
+const clock=()=>{tick();S.t0=Date.now()};
+
+// ===== 分量と読み方 =====
+const r1=x=>x>=20?Math.round(x):x>=1?Math.round(x*10)/10:Math.round(x*100)/100;
+const scale=s=>s.recs?.[0]?.n.includes("共通")&&s.ph=="事前"?1:S.n/6;
+function amt(s,sp){
+ if(s.q==null)return s.qt||s.u||"";
+ let x=s.q*scale(s),u=s.u;const h={.25:["1/4","4分の1"],.5:["1/2","半分"],.75:["3/4","4分の3"]};
+ if(/^(個|本)分?$/.test(u)){const w=Math.floor(x+1e-9),f=h[Math.round((x-w)*100)/100];if(f)return w?w+u+"と"+f[sp?1:0]:f[sp?1:0]+(sp?"":u)}
+ x=/^(枚|缶|缶分)$/.test(u)?Math.ceil(x):r1(x);
+ return x+(sp?spk(u,1):u)}
+const spk=(t,unit)=>{t=t.replace(/℃/g,"度");if(unit)return{g:"グラム","㎖":"ミリリットル",ml:"ミリリットル","ℓ":"リットル",L:"リットル"}[t]||t;
+ return t.replace(/(\d)\s*g(?![a-z])/gi,"$1グラム").replace(/㎖|ml/g,"ミリリットル").replace(/(\d)\s*㎜|(\d)\s*mm/g,"$1$2ミリ").replace(/[〜～]/g,"から").replace(/EXV/g,"").replace(/[（(]/g,"、").replace(/[）)]/g,"").replace(/「|」/g,"")};
+const mat=s=>s.mat+(amt(s)?"　"+amt(s):"");
+const kari=s=>s.chk?"ここは要確認です。":s.kari?(s.q!=null?"この量は仮です。":"ここは仮の手順です。"):"";
+const sayMat=s=>spk(s.mat)+(amt(s,1)?"、"+amt(s,1):"");
+function saySt(s){
+ const tool=s.tool&&!s.t.includes(s.tool)?spk(s.tool)+"。":"";
+ return tool+(s.mat?sayMat(s)+"。":"")+(s.t?spk(s.t)+"。":"")+(S.n!=6&&/\d/.test(s.t)&&scale(s)!=1?"説明の中の数字は、6人前の量です。":"")+kari(s)}
+const memo=f=>f.memo.split("。").filter(x=>x&&!x.includes("記録")).join("。");
+const mins=ms=>{const m=Math.round(ms/60000);return m>=60?Math.floor(m/60)+"時間"+(m%60?m%60+"分":""):m+"分"};
+const left=t=>{const l=Math.max(0,Math.ceil((t.end-Date.now())/1000));return l>=60?Math.ceil(l/60)+"分":l+"秒"};
+function sayRow(f){
+ const k=memo(f),t=S.tm.find(t=>t.to==f.key&&t.end>Date.now());
+ return f.no+"番、"+f.s+"。"+(f.st[0].self?"":spk(f.w)+"。")+(k?spk(k)+"。":"")+(f.min?`終わったら、次、で${f.min}分を計り始めます。`:"")+(f.f.includes("要確認")?"時間は記録がないので、計測中です。":"")
+  +(t?`まだ、${t.l}のタイマーが、あと${left(t)}あります。先に進むなら、あとで、と言ってください。`:"")}
+const where=()=>row().no+"番、"+row().s+"。"+(row().st.length>1?`${row().st.length}手順の${S.j+1}つ目。`:"");
+
+// ===== 表示 =====
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+function li(s,name){const l=el("li"),n=el("span",name||s.mat);if(s.kari)n.append(el("span","仮","k"));if(s.chk)n.append(el("span","要確認","k"));l.append(n,el("strong",amt(s)));return l}
+function draw(){
+ const f=row(),s=st(),list=inPh(f.ph);
+ document.documentElement.style.setProperty("--c",f.c);
+ $("ph").replaceChildren(...M.phs.map(p=>{const b=el("button",p);b.setAttribute("aria-pressed",p==f.ph);b.onclick=()=>goPh(p);return b}));
+ $("sv").textContent=S.n+"人前";
+ $("where").textContent=`${f.no} / ${list.length}　${f.s}`+(f.st.length>1?`　手順 ${S.j+1} / ${f.st.length}`:"");
+ $("tx").textContent=s.t||mat(s);
+ const h=$("hint");h.replaceChildren();if(!s.self)h.append(el("b",f.w));if(f.memo)h.append(el("span",(s.self?"":"　")+f.memo));
+ $("st").hidden=!f.min;$("st").textContent=f.min?`${f.min}分を計る`:"";
+ const a=[];if(s.mat)a.push(li(s));if(s.tool){const l=el("li");l.append(el("span","使うもの"),el("strong",s.tool));a.push(l)}
+ if(!s.mat&&(s.kari||s.chk)){const l=el("li");l.append(el("span",s.chk?"記録がない手順":"試して決める手順"),el("strong",s.chk?"要確認":"仮"));a.push(l)}
+ $("am").replaceChildren(...a);$("mn").className=a.length?"two":"";
+ $("pic").children[1].replaceChildren(...(f.recs.length==1?[]:M.recs.filter(r=>!r.n.includes("共通")).map(r=>{const e=el("s");e.style.background=r.c;return e})));
+ $("back").disabled=!S.i&&!S.j;srcUI();
+}
+const need=()=>$("f").classList.add("need");if(!(window.SpeechRecognition||window.webkitSpeechRecognition))need();
+const show=t=>$("say").textContent=t;
+function drawTm(){
+ const now=Date.now();
+ $("tm").replaceChildren(...S.tm.map(t=>{const b=el("button"),l=Math.max(0,Math.ceil((t.end-now)/1000)),ring=l==0;
+  if(ring)b.className="ring";b.append(el("span",t.l+(ring?"　時間です。押して止める":"")),el("b",Math.floor(l/60)+":"+String(l%60).padStart(2,"0")));
+  b.onclick=()=>{if(ring||b.dataset.a){S.tm=S.tm.filter(x=>x!=t);save();drawTm()}else{t.ask=Date.now();show("もう一度押すと、タイマー「"+t.l+"」を消します")}};if(t.ask&&now-t.ask<4000)b.dataset.a=1;return b}));
+}
+
+// ===== 音声：読み上げ =====
+const syn=window.speechSynthesis;let speaking=0,tok=0;
+function utter(t,vol,done){
+ const k=++tok;speaking=1;let fin=0;
+ const end=()=>{if(fin||k!=tok)return;fin=1;speaking=0;done&&done();const z=sess;if(z&&z.mute&&!z.done)setTimeout(()=>{if(sess==z&&!speaking&&on){z.base=z.got.length;z.mute=0}},700);kick()};
+ if(!syn){setTimeout(end,50);return}
+ try{if(syn.speaking||syn.pending)syn.cancel();
+ const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.volume=vol;u.rate=vol?1.05:2;
+ const v=syn.getVoices().filter(v=>/^ja/i.test(v.lang));if(v.length)u.voice=v.find(x=>x.localService)||v[0];
+ u.onend=end;u.onerror=end;utter.u=u;syn.speak(u)}catch{}
+ setTimeout(end,vol?2500+t.length*260:1200);
+}
+function say(t,scr){if(sess)sess.mute=1;show(scr??t);utter(t,1)}
+
+// ===== 音声：聞き取り =====
+// iOSの不具合対策：短い発話の直後に開始し、1回ごとに自然に終わらせ、途中で切らない
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let on=0,sess=null,fails=0,deny=0,wait=0,granted=S.mic;
+function micUI(){$("mic").setAttribute("aria-pressed",!!on);$("mic").textContent=on?(sess&&!speaking?"聞いています":"声：オン"):"声で始める"}
+function kick(){micUI();if(on&&!sess&&!speaking&&Date.now()>=wait)listen()}
+const part=m=>m.got.slice(m.base||0);
+// 切れても触らずに戻れるよう、オンの間は見張り続ける
+setInterval(()=>{if(on&&!sess&&!speaking&&Date.now()>=wait)utter("あ",0)},4000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){lock();kick()}});
+function listen(){
+ if(sess||!SR)return;let r;const me=sess={mute:0,got:""};
+ const close=()=>{clearTimeout(me.w);if(sess!=me)return;sess=null;
+  if(!me.mute&&!me.done&&part(me)){me.done=1;handle(part(me))}
+  if(on&&!speaking)setTimeout(()=>{if(on&&!sess&&!speaking&&Date.now()>=wait)utter("あ",0)},300);micUI()};
+ try{r=new SR();me.r=r;r.lang="ja-JP";r.continuous=false;r.interimResults=true;r.maxAlternatives=1;
+ r.onaudiostart=()=>{granted=1;if(!S.mic){S.mic=1;save()}};
+ r.onresult=e=>{fails=deny=0;const x=e.results[e.results.length-1];me.got=[...e.results].map(a=>a[0].transcript).join("");if(me.mute||me.done)return;if(!part(me))return;show("「"+part(me)+"」");if(x.isFinal){me.done=1;handle(part(me))}};
+ r.onerror=e=>{me.err=e.error;
+  if(/not-allowed|service-not-allowed|audio-capture/.test(e.error)){if(granted&&S.ok&&++deny<4){wait=Date.now()+deny*4000;show("マイクが途切れました。自動でつなぎ直します");return}
+   on=0;need();if(granted&&S.ok){say("声の聞き取りが止まりました。画面のボタンで再開してください");return}
+   show("ここではマイクが使えません。許可した直後なら、もう一度押してください。Claudeアプリの中なら、Safariで開いてください")}
+  else if(e.error=="network"){wait=Date.now()+8000;show("音声認識につながりません。自動でつなぎ直します")}};
+ r.onend=()=>{if(me.got||me.err=="no-speech"){fails=0;if(!S.ok){S.ok=1;save()}}close()};
+ me.w=setTimeout(()=>{if(sess!=me)return;fails++;try{r.abort()}catch{}
+  if(fails>1)wait=Date.now()+45000;setTimeout(()=>{close();if(fails==2)say("声が届いていないようです。1分ほどで聞き直します。続くときは、Safariを開き直してください")},400)},65000);
+ r.start()}catch{sess=null;on=0;show("マイクを始められません。もう一度押してください")}
+ micUI();
+}
+$("mic").onclick=()=>{
+ if(!M){setup();return}
+ if(!SR){show("このブラウザは声の聞き取りに対応していません。下の入力欄にキーボードのマイクで話せます");return}
+ if(on){on=0;tick();save();if(sess)sess.mute=1;show("声の聞き取りを止めました");micUI();return}
+ on=1;fails=deny=wait=0;if(sess){sess.mute=0;micUI();return}
+ if(granted)hello();else{show("「次」と話してください");listen()}
+};
+
+const hello=()=>{greeted=1;clock();say((src.live?"":"シートにつながっていないので、控えの手順で案内します。")+warnSay()+"今は、"+PHN[row().ph]+"の"+where()+saySt(st())+"終わったら、次、と言ってください。")};
+
+
+// ===== 進む・戻る =====
+function to(i,j=0,pre="",full=1){tick();S.i=i;S.j=j;S.end=0;S.t0=Date.now();save();draw();$("mn").scrollTop=0;
+ say(pre+(full?sayRow(row()):"")+saySt(st()),pre?pre:"")}
+function nextRow(i){const p=M.flow[i].ph,l=M.flow.map((f,x)=>x).filter(x=>M.flow[x].ph==p&&!S.done[M.flow[x].key]);return l.find(x=>x>i)??l[0]??-1}
+function endRow(){ // この番号を終えて、次の番号へ
+ const f=row();tick();S.done[f.key]=1;let pre="";S.tm=S.tm.filter(t=>t.to!=f.key);
+ if(f.min&&!S.tm.some(t=>t.from==f.key))pre=startT(f);
+ if(S.ret){const r=S.ret;S.ret=null;const i=byKey(r.k);if(i>=0&&!S.done[r.k]&&M.flow[i].st[r.j]){to(i,r.j,pre+"元の作業に戻ります。"+M.flow[i].no+"番、"+M.flow[i].s+"。",0);return}}
+ const n=nextRow(S.i);
+ if(n<0){S.end=1;save();draw();const p=f.ph,tot=inPh(p).reduce((a,x)=>a+(S.log[x.key]||0),0),nx=M.phs[M.phs.indexOf(p)+1];
+  say(pre+PHN[p]+"は、これで全部終わりです。作業時間は、合わせて"+mins(tot)+"でした。"+(nx?`続けるなら、${nx}を始める、と言ってください。`:"おつかれさまでした。"));return}
+ if(n<S.i)pre+="あとに回した作業に戻ります。";
+ to(n,0,pre)}
+function next(){if(S.end){say("この日の作業は全部終わっています。");return}
+ if(S.j<row().st.length-1)to(S.i,S.j+1,"",0);else endRow()}
+function back(){S.end=0;if(S.j){to(S.i,S.j-1,"",0);return}
+ const p=row().ph;let i=S.i-1;if(i<0||M.flow[i].ph!=p){say("ここが最初です。"+saySt(st()));return}
+ delete S.done[M.flow[i].key];to(i,M.flow[i].st.length-1,M.flow[i].no+"番に戻ります。",0)}
+const again=()=>say(S.j?where()+saySt(st()):sayRow(row())+saySt(st()),"");
+function later(){const l=M.flow.map((f,x)=>x).filter(x=>x!=S.i&&M.flow[x].ph==row().ph&&!S.done[M.flow[x].key]),i=l.find(x=>x>S.i);
+ if(i==null){say("後ろに残っている作業はありません。");return}to(i,0,row().no+"番は、あとに回します。")}
+function first(){const t=S.tm.filter(t=>t.to&&!S.done[t.to]&&byKey(t.to)>=0).sort((a,b)=>a.end-b.end)[0];if(!t){say("先にする作業はありません");return}
+ S.tm=S.tm.filter(x=>x!=t||x.end>Date.now());const i=byKey(t.to);if(i==S.i){again();return}
+ if(!S.ret&&!S.end)S.ret={k:row().key,j:S.j};drawTm();to(i,0)}
+function goPh(p){if(!M.phs.includes(p))return;tick();S.ret=null;const i=M.flow.findIndex(f=>f.ph==p&&!S.done[f.key]);
+ if(i<0){say(PHN[p]+"は全部終わっています。もう一度するなら、"+p+"を最初から、と言ってください");return}
+ const some=inPh(p).some(f=>S.done[f.key]);to(i,0,PHN[p]+(some?"の、続きからです。":"です。全部で"+inPh(p).length+"番まであります。"))}
+function reset(p){for(const f of inPh(p)){delete S.done[f.key];delete S.log[f.key]}S.tm=[];S.ret=null;S.t0=0;drawTm();goPh(p)}
+let last=0;const guard=f=>()=>{const t=Date.now();if(t-last<600)return;last=t;f()};
+$("next").onclick=guard(()=>M&&next());$("back").onclick=guard(()=>M&&back());$("again").onclick=guard(()=>M&&again());
+function setN(n){const m=Math.max(3,Math.min(60,Math.ceil(n/3)*3));S.n=m;if(M){save();draw()}return m}
+$("mi").onclick=()=>{setN(S.n-3);show(S.n+"人前で計算しています")};$("pl").onclick=()=>{setN(S.n+3);show(S.n+"人前で計算しています")};
+
+// ===== タイマー =====
+const tl=f=>f.recs.length?f.s:"冷やす時間";
+function startT(f){S.tm=S.tm.filter(t=>t.from!=f.key);S.tm.push({l:tl(f),end:Date.now()+f.min*60000,from:f.key,to:f.to,m:f.min});save();drawTm();return`${tl(f)}、${f.min}分のタイマーを始めました。`}
+function addT(sec,l){S.tm.push({l,end:Date.now()+sec*1000});save();drawTm();const m=Math.floor(sec/60),r=sec%60;say(`${m?m+"分":""}${r?r+"秒":""}、計ります`)}
+let ac;addEventListener("pointerdown",()=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}lock()},true);
+function beep(){if(!ac)return;[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1040;g.gain.value=.35;o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.15)})}
+let wl;async function lock(){try{if(!wl||wl.released)wl=await navigator.wakeLock.request("screen")}catch{}}
+function ringSay(t){const f=t.to&&M.flow[byKey(t.to)];
+ return`${t.l}、時間です。`+(f&&!S.done[f.key]?(f==row()?"この作業を始めてください。":`${f.no}番、${spk(f.w)}。先にするなら、先にやる、と言ってください。`):"止めるなら、止めて、と言ってください。")}
+setInterval(()=>{if(!S.tm.length)return;const n=Date.now();for(const t of S.tm)if(t.end<=n&&(t.rung||0)<5&&n-(t.at||0)>20000&&(!speaking||t.rung)){t.at=n;t.rung=(t.rung||0)+1;beep();setTimeout(()=>{if(S.tm.includes(t))say(ringSay(t))},800);save()}drawTm()},500);
+$("st").onclick=()=>say(startT(row()));
+
+// ===== 言葉の理解 =====
+const ALIAS=["まよねーず|まよ","白わいんびねがー|びねがー|酢|お酢","おりーぶおいる|おいる|油","黒胡椒|胡椒|こしょう|ぺっぱー","練りからし|からし|辛子","昆布茶|こぶ茶|こんぶ茶","とりゅふぱうだー|とりゅふ","はちみつ|蜂蜜","玉ねぎ|たまねぎ|玉葱","人参|にんじん","きゅうり|胡瓜","粒あん|つぶあん|粒餡|あんこ","あんちょびぺーすと|あんちょび","くりーむちーず|ちーず","粉ちーず|ちーず","ほいっぷばたー|ほいっぷ|ばたー","無塩ばたー|ばたー","ばたーぶれんど|ぶれんど","食ぱん|ぱん","しょるだーはむ|はむ","らいとつなふれーく缶|つな缶|つな","たまごl寸|卵|たまご|玉子","こりあんだー|ぱくちー","くみん","あーもんど","塩|お塩","氷水","冷水|水","乾燥卵白|卵白"].map(x=>x.split("|"));
+const RA=[["たまごさんど","たまご","卵","玉子"],["つなさんど","あんちょびまよのつな","つな"],["らぺさんど","きゃろっとらぺ","らぺ"],["あんばたー","餡ばたー"],["きゅうりさんど","きゅうりくりーむちーず","きゅうり","胡瓜"],["はむさんど","はむと玉ねぎ","はむ玉ねぎ","はむ"],["ほいっぷばたー","ほいっぷ"]];
+const KEYS=["たまご","つな","らぺ","あんばたー","きゅうり","はむ","ほいっぷ"];
+const NO="答えられませんでした。次、もう一回、分量、タイマー、なら答えられます";
+let pend=null,greeted=0;
+function handle(raw){if(!greeted){greeted=1;if(/次|つぎ|はい|始|はじ|すたーと|^(月|つき)$/.test(norm(raw))){hello();return}}const a=answer(raw);if(a)say(a,a);else if(a===null)kick()}
+function matOf(s){ // 話した言葉から、シートの材料名を探す
+ const all=[...new Set(M.recs.flatMap(r=>Object.values(r.st).map(x=>norm(x.mat))).filter(Boolean))].sort((a,b)=>b.length-a.length);
+ const hit=all.find(m=>m.length>1&&s.includes(m));if(hit)return m=>m==hit||m.includes(hit);
+ const c=ALIAS.flatMap(g=>g.map(w=>[w,g[0]])).filter(([w])=>s.includes(w)&&!(w=="水"&&/水(切|気)/.test(s))).sort((a,b)=>b[0].length-a[0].length);
+ if(!c.length)return null;const w=c[0][0],g=c.filter(x=>x[0]==w).map(x=>x[1]);return m=>g.some(b=>m==b||m.includes(b))||m==w}
+function find(recs,f,phs){const o=[];for(const r of recs){const seen=new Set();const l=Object.values(r.st).filter(s=>f(norm(s.mat))&&(s.q!=null||s.u||s.qt)&&(!phs||phs.includes(s.ph=="仕込み"?"前日":s.ph)))
+  .filter(s=>{const k=s.mat+"|"+s.qt+s.u.replace(/分$/,"");return seen.has(k)?0:seen.add(k)}).slice(0,3);if(l.length)o.push([r,l])}return o}
+const recSay=l=>l.map(([r,x])=>(l.length>1||!row().recs.includes(r)?r.s+"は、":"")+x.map(s=>sayMat({...s,recs:[r]})+"。"+(x.length>1&&s.t?spk(s.t)+"。":"")+(s.kari?"仮の量です。":"")).join("")).join("");
+function answer(raw){
+ const s=norm(raw),c=row(),ring=S.tm.filter(t=>t.end<=Date.now());let m;
+ if(!s)return null;
+ if(pend){const p=Date.now()-pend.at<30000&&pend.f;pend=null;if(p&&/^(はい|うん|ok|おっけ|お願い|そう)/.test(s)){p();return}if(/いいえ|違|やめ|だめ/.test(s))return"やめました"}
+ if(/先に?(や|する|し)|たいまーの作業/.test(s)&&s.length<14){first();return}
+ if(ring.length&&/止|とめ|すとっぷ|わかっ|分かっ|ok|おっけ|はい|ありがと/.test(s)){S.tm=S.tm.filter(t=>!ring.includes(t));save();drawTm();return"止めました。今は、"+where()+saySt(st())}
+ if(/たいまー/.test(s)&&/止|とめ|消|けし|きゃんせる|やめ/.test(s)){if(!S.tm.length)return"動いているタイマーはありません";const t=S.tm.find(t=>s.includes(norm(t.l)))||S.tm.at(-1);S.tm=S.tm.filter(x=>x!=t);save();drawTm();return t.l+"のタイマーを消しました"}
+ if(/あと(何分|どれ|どの)|残り(時間|何分)/.test(s))return S.tm.length?S.tm.map(t=>t.end<=Date.now()?t.l+"、時間です":`${t.l}、あと${left(t)}`).join("。"):"動いているタイマーはありません";
+ if(/最初から/.test(s)){const p=M.phs.find(p=>s.includes(p))||c.ph;pend={at:Date.now(),f:()=>reset(p)};return PHN[p]+"の、進み具合と時間の記録を消して、最初から始めます。よければ、はい、と言ってください"}
+ if(/しーと|読み(直|なお)し/.test(s)&&/読|更新/.test(s)){load(1);return}
+ if(/休憩|中断|ちょっと待/.test(s)){tick();save();return"時間を止めました。再開、と言えば続きから始めます"}
+ if(/再開|^(始め|はじめ|すたーと)/.test(s)){clock();again();return}
+ if(/残り|あといくつ|あと何(個|番)/.test(s)){const l=inPh(c.ph).filter(f=>!S.done[f.key]);return`${c.ph}の残りは、${l.length}つです。${l.length>1?"今の次は、"+spk((l.find(f=>+f.no>+c.no)||l[0]).w):""}`}
+ if(/(何分|どれくらい|どのくらい)かか(った|って)|作業時間|かかった時間/.test(s)){clock();const t=inPh(c.ph).reduce((a,f)=>a+(S.log[f.key]||0),0);return`この作業は${mins(S.log[c.key]||0)}、${c.ph}は合わせて${mins(t)}です`}
+ if(/何人/.test(s))return S.n+"人前で計算しています";
+ if((m=s.match(/(\d+)人(前|分)/)||s.match(/^(\d+)人.{0,2}$/))&&+m[1]){const w=+m[1],n=setN(w);return(n==w?n+"人前で計算します。":`1組で3人前なので、${n}人前で計算します。`)+(n==6?"":"説明の中の数字は、6人前のままです。")}
+ if((m=s.match(/(?:(\d+)時間)?(?:(\d+)分(半)?)?(?:(\d+)秒)?/g)?.find(x=>x))){const x=m.match(/(?:(\d+)時間)?(?:(\d+)分(半)?)?(?:(\d+)秒)?/),sec=(+x[1]||0)*3600+(+x[2]||0)*60+(x[3]?30:0)+(+x[4]||0);
+  if(sec&&sec<=43200&&(/計|測|量|図|はか|たいまー|せっと/.test(s)||s.replace(m,"").length<3)){if(c.min*60==sec)return startT(c);addT(sec,m);return}}
+ if(/(計|測|はか)っ?て|たいまー/.test(s)&&s.length<=12)return c.min?startT(c):"何分計りますか。3分計って、のように言ってください";
+ if(s.length<=14&&/もう1(回|度)|もっかい|もういちど|もう1かい|繰り返|なんて|何て|聞こえな|りぴーと/.test(s)){again();return}
+ if((m=s.match(/^(?:(事前|前日|当日)の?)?(\d+)番(に|へ|から|を|$)/))){const p=m[1]||c.ph,i=M.flow.findIndex(f=>f.ph==p&&f.no==m[2]);if(i<0)return p+"に"+m[2]+"番はありません";S.ret=null;delete S.done[M.flow[i].key];to(i);return}
+ if((m=M.phs.find(p=>s.includes(p)))&&s.length<=16&&!/何|いくつ|分量|材料/.test(s)){goPh(m);return}
+ // 進む・戻る
+ if(s.length<=14){
+  if(/^(これは?|それは?|今は)?(あとで|後で|あとまわし|後回し|後まわし|飛ばし|とばし|すきっぷ)/.test(s)){later();return}
+  if(/次の(作業|番)|この作業(は|が)?(終|おわ|でき)|全部(終わ|おわ|でき)|まとめて/.test(s)){endRow();return}
+  if(/元に戻/.test(s)&&S.ret){const r=S.ret,i=byKey(r.k);S.ret=null;if(i>=0){to(i,Math.min(r.j,M.flow[i].st.length-1),"元の作業です。",0);return}}
+  if(/^(1つ|ひとつ)?(戻|もど)|^(1つ|ひとつ)?前(の|に|へ|は|$)/.test(s)){back();return}
+  if(/今(どこ|何|なに)|いま(どこ|なに)/.test(s)){again();return}}
+ // 材料と品
+ let rest=s;const recs=[];RA.map((a,i)=>[a,KEYS[i]]).forEach(([a,k])=>{const w=a.filter(w=>rest.includes(w)).sort((x,y)=>y.length-x.length)[0];if(w){const r=M.recs.find(r=>r.k.includes(k));if(r)recs.push([w,r])}});
+ const ask=/何|いくつ|いくら|どれ|どの|量|は$|って$|ぐらむ|みり/.test(s),all=/材料|分量|調味料|全部/.test(s);
+ if(recs.length&&/手順|作り方|飛|移|から|に行|進/.test(s)&&!all){const r=recs[0][1],i=M.flow.findIndex(f=>f.ph==c.ph&&f.recs.length==1&&f.recs[0]==r&&!S.done[f.key]);if(i<0)return`${c.ph}に、${r.s}の残りの作業はありません`;S.ret=null;to(i);return}
+ // 「たまごのマヨは」のように品と材料があれば、品の名前を除いてから材料を探す
+ let f=null,only=null;for(const[w,r]of recs){const x=matOf(rest.replace(w,""));if(x&&find([r],x).length){f=x;only=r;break}}
+ if(!f)f=all?null:matOf(s);
+ if(all){const rs=recs.length?[recs[0][1]]:c.recs;if(rs.length!=1)return saySt(st());const seen=new Set(),l=Object.values(rs[0].st).filter(x=>x.q!=null&&(x.ph=="仕込み"?"前日":x.ph)==c.ph&&!seen.has(x.mat)&&seen.add(x.mat));
+  return l.length?rs[0].s+"、"+c.ph+"の材料。"+l.map(x=>sayMat({...x,recs:rs})+(x.kari?"、仮":"")).join("。"):`${c.ph}に量る材料はありません`}
+ if(f&&(ask||s.length<=12)){
+  if(!only&&st().mat&&f(norm(st().mat))&&amt(st()))return sayMat(st())+"。"+(st().kari?"仮の量です。":"");
+  const pools=only?[[only]]:[c.recs,M.recs];
+  for(const p of pools)for(const ph of [[c.ph],null]){const l=find(p,f,ph);if(l.length)return recSay(l)}
+  return NO}
+ if(s.length<=14&&/次|つぎ|できた|出来た|でけた|終わっ|おわっ|完了|^ok|^おっけ|進んで|^はい$|^(月|つき|突き|継ぎ|注ぎ)$/.test(s)){next();return}
+ if(/詳し|くわし|めも|理由/.test(s))return c.memo?spk(c.memo):"メモはありません";
+ if(/何|いくつ|どう|どれ/.test(s))return NO;
+ return null}
+$("f").onsubmit=e=>{e.preventDefault();const v=$("q").value.trim();if(!v)return;$("q").value="";$("q").blur();if(!M)return;const a=answer(v);if(a)say(a);else if(a===null)say(NO)};
+
+// ===== 一覧 =====
+let tab=1;
+function logText(){return M.phs.flatMap(p=>{const l=inPh(p).filter(f=>S.log[f.key]>=1000);return l.length?[p+"　合計"+mins(l.reduce((a,f)=>a+S.log[f.key],0)),...l.map(f=>`${p}${f.no}\t${f.s}\t${f.w}\t${(S.log[f.key]/60000).toFixed(1)}分`)]:[]}).join("\n")}
+function list(){
+ for(const i of[1,2,3])$("t"+i).setAttribute("aria-pressed",tab==i);
+ const o=[];
+ if(tab==1){
+  const b=el("button","シートを読み直す","wide");b.onclick=async()=>{b.textContent="読んでいます";await load();list()};const g=el("button","つなぎ先を変える","wide");g.onclick=()=>{$("dl").close();setup()};o.push(el("p",$("src").textContent),b,g);
+  if(M.warn.length){o.push(el("h2","シートで確かめる所"));const u=el("ul",null,"wn");u.append(...M.warn.map(w=>el("li",w)));o.push(u)}
+  for(const p of M.phs){const l=el("ol");M.flow.forEach((f,i)=>{if(f.ph!=p)return;const x=el("li"),b=el("button",`${S.done[f.key]?"✓ ":""}${f.no}　${f.s}：${f.w}`);if(i==S.i)b.setAttribute("aria-current","step");b.onclick=()=>{$("dl").close();S.ret=null;delete S.done[f.key];to(i)};x.append(b);l.append(x)});o.push(el("h2",PHN[p]),l)}}
+ if(tab==2)for(const r of M.recs){const u=el("ul",null,"am"),seen=new Set();for(const s of Object.values(r.st)){if(!s.mat||s.q==null||seen.has(s.mat))continue;seen.add(s.mat);const x=s.t.split("。").find(x=>x.includes("残り"));u.append(li({...s,recs:[r]},s.mat+(x?"（"+x+"）":"")))}o.push(el("h2",r.n+(r.n.includes("共通")?"":"　"+S.n+"人前")),u)}
+ if(tab==3){clock();const t=logText();o.push(el("p","作業ごとに、かかった時間を自動で残しています。「休憩」と言うと止まり、「再開」で続きから計ります。"));
+  if(t){const b=el("button","記録をコピー","wide"),a=el("textarea");a.readOnly=true;a.value=t;a.rows=Math.min(24,t.split("\n").length+1);b.onclick=async()=>{try{await navigator.clipboard.writeText(t);b.textContent="コピーしました"}catch{a.focus();a.select();b.textContent="下の文を長押しでコピーしてください"}};o.push(b,a)}else o.push(el("p","まだ記録がありません。"))}
+ $("ls").replaceChildren(...o)}
+$("open").onclick=()=>{if(!M)return;list();$("dl").showModal();$("ls").querySelector("[aria-current]")?.scrollIntoView({block:"center"})};
+for(const i of[1,2,3])$("t"+i).onclick=()=>{tab=i;list()};$("x").onclick=()=>$("dl").close();
+document.addEventListener("visibilitychange",()=>{if(document.hidden){tick();save()}else if(M&&on)S.t0=Date.now()});
+{const c=store.get(DKEY);if(c)try{use(c,0)}catch{}}
+if(!M&&!conf)setup();
+drawTm();if(conf)load();
+
+}
+</script></body></html>
