@@ -52,7 +52,7 @@ dialog>div{padding:12px 18px 40px}.top{position:sticky;top:0;background:var(--ba
 @media(max-width:759px) and (max-height:600px){#next{min-height:72px}.bt button{min-height:50px}}
 @media(prefers-reduced-motion:reduce){body{transition:none}}
 #su{position:fixed;inset:0;z-index:5;background:var(--base);display:grid;gap:16px;align-content:center;justify-items:stretch;padding:24px max(24px,calc(50vw - 280px))}#su h2,#su p{margin:0}#su label{display:grid;gap:6px;font-weight:700}#su button{background:var(--ink);color:var(--base);min-height:60px}#tm .ring{order:-1;min-height:60px}@media(max-height:820px){#pic{display:none}}#src{margin:0;font-size:14px;grid-column:1/-1}@media(max-width:759px){#tm button:not(.ring){flex:1 1 0;flex-direction:column;justify-content:center;gap:0;padding:4px;font-size:14px;line-height:1.3}#tm button:not(.ring) span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tm .ring{min-height:60px}}#src.bad{font-weight:700}#hint b{font-weight:700}
-.wide{width:100%;border:2px solid var(--line);margin:8px 0}textarea{width:100%;font:15px/1.6 inherit;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px}.wn li{padding:8px 0;border-top:1px solid var(--line)}
+@media(max-width:480px){.top{gap:6px}.top button{padding:6px 9px;white-space:nowrap}}.sp{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.sp button{border:2px solid var(--line);min-height:60px;font-size:24px}.sp [aria-pressed=true]{background:var(--ink);color:var(--base)}.wide{width:100%;border:2px solid var(--line);margin:8px 0}textarea{width:100%;font:15px/1.6 inherit;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px}.wn li{padding:8px 0;border-top:1px solid var(--line)}
 </style></head><body>
 <header><div id="ph"></div><div class="sv"><button id="mi" aria-label="3人前減らす">−</button><output id="sv"></output><button id="pl" aria-label="3人前増やす">＋</button></div><button id="open">一覧</button></header>
 <main id="mn"><div id="pic" aria-hidden="true"><i></i><b></b><i></i></div><section aria-live="polite"><p id="where"></p><h1 id="tx"></h1><p id="hint"></p><button id="st"></button></section><ul id="am"></ul><p id="src"></p></main>
@@ -61,7 +61,7 @@ dialog>div{padding:12px 18px 40px}.top{position:sticky;top:0;background:var(--ba
 <form id="f"><input id="q" autocomplete="off" enterkeyhint="send" placeholder="例：マヨは何グラム？"><button>聞く</button></form>
 <div class="bt"><button id="mic" aria-pressed="false">声で始める</button><button id="back">戻る</button><button id="again">もう一回</button><button id="next">次へ</button></div></footer>
 <form id="su" hidden><h2>仕込みナビ</h2><p id="sm" role="status"></p><label>ウェブアプリのURL<input id="su1" type="url" required autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label><label>合言葉<input id="su2" required autocomplete="off" autocapitalize="off"></label><button>つなぐ</button></form>
-<dialog id="dl"><div><div class="top"><button id="t1">流れ</button><button id="t2">分量</button><button id="t3">時間</button><button id="x">閉じる</button></div><div id="ls"></div></div></dialog>
+<dialog id="dl"><div><div class="top"><button id="t1">流れ</button><button id="t2">分量</button><button id="t3">時間</button><button id="t4">設定</button><button id="x">閉じる</button></div><div id="ls"></div></div></dialog>
 <script>
 {
 // ===== シートを読む形にする =====
@@ -83,7 +83,7 @@ function build(data){
  for(const r of table(data.rec,["手順","タイミング","材料","数量","内容"])){
   if(!r.raw.some(x=>String(x??"").trim()))continue;
   const nm=r.raw[0]?String(r.raw[0]).trim():"",n=r.get("手順");
-  if(nm&&(!rec||rec.n!=nm)){rec={n:nm,k:norm(nm),st:{}};rec.c=(COLOR.find(c=>rec.k.includes(c[0]))||[,"#ffd95a"])[1];rec.s=nm.replace(/（.*?）|サンド$/g,"").replace(/^トリュフ風味の/,"").replace(/^アンチョビマヨの/,"");recs.push(rec)}
+  if(nm&&(!rec||rec.n!=nm)){rec={n:nm,k:norm(nm),st:{}};rec.c=(COLOR.find(c=>rec.k.includes(c[0]))||[,["#c9d98a","#f2a7c3","#9fd0c7","#e8b26a"][recs.length%4]])[1];rec.s=nm.replace(/（.*?）|サンド$/g,"").replace(/^トリュフ風味の/,"").replace(/^アンチョビマヨの/,"");recs.push(rec)}
   if(!rec||!/^\d+$/.test(n)){warn.push(`「${NAMES.rec}」${r.row}行目に手順の番号がないので、読めません`);continue}
   if(rec.st[n])warn.push(`${rec.s}の手順${n}が2つあります`);
   const t=r.get("内容"),q=r.get("数量");
@@ -113,40 +113,53 @@ function build(data){
 
 // ===== シートの読み込み =====
 // この画面には手順も分量も入っていない。合言葉でシートから読み、控えは端末だけに残す
-const $=i=>document.getElementById(i),KEY="sand-prep-2",DKEY="sand-prep-sheet";
+const $=i=>document.getElementById(i),KEY="sand-prep-2",DKEY="sand-prep-sheet",MKEY="sand-prep-menu";
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let M,src={live:0,at:0};
+// メニュー（シートの組）。""が「仕込みの流れ」「アプリ用ルセット」、"春"なら「仕込みの流れ_春」「アプリ用ルセット_春」
+// 進み具合、時間の記録、控えはメニューごとに分ける
+let menu="",menus=[""],alone=[];{const x=store.get(MKEY);if(x){menu=x.m||"";menus=x.l||[""];alone=x.a||[]}}
+const mk=(k,m=menu)=>m?k+":"+m:k,mName=m=>m||"基本",keepMenu=()=>store.set(MKEY,{m:menu,l:menus,a:alone});
 const stamp=t=>new Date(t).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"});
 const CKEY="sand-prep-link";
 {const h=new URLSearchParams(location.hash.slice(1));if(h.get("u")&&h.get("k")){store.set(CKEY,{u:h.get("u"),k:h.get("k")});history.replaceState(null,"",location.pathname)}}
 let conf=store.get(CKEY);
-async function fetchSheet(){
+async function fetchSheet(m){
  if(!conf)throw{code:"conf"};
  const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);let r;
- try{r=await fetch(conf.u,{method:"POST",body:conf.k,signal:c.signal});if(!r.ok)throw Error(r.status);r=await r.json()}catch{throw{code:"net"}}finally{clearTimeout(t)}
- if(r.error)throw{code:r.error};if(!r.flow||!r.rec)throw{code:"net"};return{flow:r.flow,rec:r.rec,at:Date.now()}}
+ try{r=await fetch(conf.u,{method:"POST",body:m?conf.k+"\n"+m:conf.k,signal:c.signal});if(!r.ok)throw Error(r.status);r=await r.json()}catch{throw{code:"net"}}finally{clearTimeout(t)}
+ if(Array.isArray(r.menus)&&r.menus.length){menus=r.menus;alone=r.alone||[];keepMenu()}if(r.error)throw{code:r.error};if(m&&r.menu!==m)throw{code:"menu"};if(!r.flow||!r.rec)throw{code:"net"};return{flow:r.flow,rec:r.rec,at:Date.now()}}
 function use(d,live){const n=build(d);const k=M&&row()?.key,j=S.j;M=n;src={live,at:d.at};
  let i=M.flow.findIndex(f=>f.key==(k||S.key));if(i<0)i=Math.max(0,M.flow.findIndex(f=>f.ph==(S.ph||"前日")&&!S.done[f.key]));
  S.i=i;S.j=Math.min(j||0,row().st.length-1);draw()}
 let loading=0;
-async function load(voice){if(loading)return;loading=1;srcUI("シートを読んでいます");
- try{const d=await fetchSheet();build(d);use(d,1);store.set(DKEY,d);$("su").hidden=true;
-  if(voice)say("シートを読み直しました。"+warnSay())}
- catch(e){src.err=e.code=="key"?"合言葉が違います":e.code=="conf"?"つなぎ先が入っていません":e.code=="net"?"シートにつながりません。電波とURLを確かめてください":"シートを読めませんでした（"+(e.message||e.code)+"）";
-  if(!M)setup(src.err);if(voice)say(src.err+"。"+stamp(src.at)+"の控えで続けます")}
+async function load(voice,to=menu){while(loading)await new Promise(r=>setTimeout(r,200));loading=1;srcUI("シートを読んでいます");const move=to!=menu;
+ try{const d=await fetchSheet(to);build(d);if(move)swap(to);use(d,1);store.set(mk(DKEY),d);src.err="";$("su").hidden=true;
+  if(voice)say(move?mName(menu)+"のメニューに切り替えました。"+warnSay()+PHN[row().ph]+"の"+where()+saySt(st()):"シートを読み直しました。"+warnSay())}
+ catch(e){const m=e.code=="key"?"合言葉が違います":e.code=="conf"?"つなぎ先が入っていません":e.code=="menu"?`「${mName(to)}」のタブの組が見つかりません`:e.code=="net"?"シートにつながりません。電波とURLを確かめてください":"シートを読めませんでした（"+(e.message||e.code)+"）";
+  const c=move&&e.code!="menu"&&store.get(mk(DKEY,to));let ok=0;
+  if(c)try{build(c);swap(to);use(c,0);ok=1}catch{}
+  src.err=m;if(!M&&e.code=="menu"&&menus.length&&!menus.includes(menu)){menu=menus[0];keepMenu();S=loadS();loading=0;return load(voice)}
+  if(!M)setup(m);if(voice)say(m+"。"+(ok?mName(menu)+"は、":move?"今のメニューのまま続けます":"")+(move&&!ok?"":stamp(src.at)+"の控えで続けます"));else if(move)show(m)}
  loading=0;srcUI()}
+function swap(m){if(M){tick();save()}const o=S;menu=m;keepMenu();M=null;S=loadS();S.mic=o.mic;S.ok=o.ok;S.t0=on?Date.now():0;drawTm()}
 const warnSay=()=>M.warn.length?`シートに、つながらない所が${M.warn.length}か所あります。一覧で確かめてください。`:"";
 function setup(m){$("su").hidden=false;$("sm").textContent=m&&conf?m:"シートとつなぎます。最初の1回だけです";$("su1").value=conf?.u||"";$("su2").value=conf?.k||""}
 $("su").onsubmit=e=>{e.preventDefault();conf={u:$("su1").value.trim(),k:$("su2").value.trim()};store.set(CKEY,conf);$("sm").textContent="シートを読んでいます";load()};
-function srcUI(t){const e=$("src");if(!M){e.textContent=t||"";return}e.textContent=t||(src.live?`シートから読みました（${stamp(src.at)}）`:`${stamp(src.at)}の控えで案内しています。${src.err||""}`)+(M.warn.length?`　確認が必要な所：${M.warn.length}`:"");e.className=!t&&(!src.live||M.warn.length)?"bad":""}
+function srcUI(t){const e=$("src");if(!M){e.textContent=t||"";return}e.textContent=(menus.length>1?mName(menu)+"　":"")+(t||(src.live?`シートから読みました（${stamp(src.at)}）`:`${stamp(src.at)}の控えで案内しています。${src.err||""}`))+(M.warn.length?`　確認が必要な所：${M.warn.length}`:"");e.className=!t&&(!src.live||M.warn.length)?"bad":""}
 
 // ===== 状態 =====
-let S={n:6,i:0,j:0,key:"",ph:"前日",done:{},ret:null,tm:[],log:{},t0:0,mic:0};
-S={...S,...store.get(KEY)||{}};S.t0=0;
-const save=()=>{const f=row();if(f){S.key=f.key;S.ph=f.ph}store.set(KEY,S)};
+const S0={n:6,i:0,j:0,key:"",ph:"前日",done:{},ret:null,tm:[],log:{},t0:0,mic:0};
+const loadS=()=>({...S0,done:{},log:{},tm:[],...store.get(mk(KEY))||{},t0:0});let S=loadS();
+const save=()=>{const f=row();if(f){S.key=f.key;S.ph=f.ph}store.set(mk(KEY),S)};
 const row=()=>M?.flow[S.i],st=()=>row().st[S.j],inPh=p=>M.flow.filter(f=>f.ph==p),byKey=k=>M.flow.findIndex(f=>f.key==k);
 function tick(){if(S.t0){const f=row(),d=Date.now()-S.t0;if(f)S.log[f.key]=(S.log[f.key]||0)+d}S.t0=0}
 const clock=()=>{tick();S.t0=Date.now()};
+
+// ===== 読み上げの速さ（1〜5、端末ごと、全メニュー共通） =====
+const RATE=[0,.7,.85,1.05,1.3,1.6],SPN=["","とてもゆっくり","ゆっくり","ふつう","速い","とても速い"],SKEY="sand-prep-speed";
+let sp=store.get(SKEY);if(!RATE[sp])sp=3;
+function setSp(n){n=Math.max(1,Math.min(5,n));const same=n==sp;sp=n;store.set(SKEY,n);return`速さ${n}、${SPN[n]}です。`+(same&&n!=3?n==5?"これが一番速い設定です":n==1?"これが一番ゆっくりです":"":"")}
 
 // ===== 分量と読み方 =====
 const r1=x=>x>=20?Math.round(x):x>=1?Math.round(x*10)/10:Math.round(x*100)/100;
@@ -208,10 +221,10 @@ function utter(t,vol,done){
  const end=()=>{if(fin||k!=tok)return;fin=1;speaking=0;done&&done();const z=sess;if(z&&z.mute&&!z.done)setTimeout(()=>{if(sess==z&&!speaking&&on){z.base=z.got.length;z.mute=0}},700);kick()};
  if(!syn){setTimeout(end,50);return}
  try{if(syn.speaking||syn.pending)syn.cancel();
- const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.volume=vol;u.rate=vol?1.05:2;
+ const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.volume=vol;u.rate=vol?RATE[sp]:2;
  const v=syn.getVoices().filter(v=>/^ja/i.test(v.lang));if(v.length)u.voice=v.find(x=>x.localService)||v[0];
  u.onend=end;u.onerror=end;utter.u=u;syn.speak(u)}catch{}
- setTimeout(end,vol?2500+t.length*260:1200);
+ setTimeout(end,vol?2500+t.length*260/Math.min(1,RATE[sp]):1200);
 }
 function say(t,scr){if(sess)sess.mute=1;show(scr??t);utter(t,1)}
 
@@ -251,7 +264,7 @@ $("mic").onclick=()=>{
  if(granted)hello();else{show("「次」と話してください");listen()}
 };
 
-const hello=()=>{greeted=1;clock();say((src.live?"":"シートにつながっていないので、控えの手順で案内します。")+warnSay()+"今は、"+PHN[row().ph]+"の"+where()+saySt(st())+"終わったら、次、と言ってください。")};
+const hello=()=>{greeted=1;clock();say((menus.length>1?mName(menu)+"のメニューです。":"")+(src.live?"":"シートにつながっていないので、控えの手順で案内します。")+warnSay()+"今は、"+PHN[row().ph]+"の"+where()+saySt(st())+"終わったら、次、と言ってください。")};
 
 
 // ===== 進む・戻る =====
@@ -322,6 +335,15 @@ function answer(raw){
  if(ring.length&&/止|とめ|すとっぷ|わかっ|分かっ|ok|おっけ|はい|ありがと/.test(s)){S.tm=S.tm.filter(t=>!ring.includes(t));save();drawTm();return"止めました。今は、"+where()+saySt(st())}
  if(/たいまー/.test(s)&&/止|とめ|消|けし|きゃんせる|やめ/.test(s)){if(!S.tm.length)return"動いているタイマーはありません";const t=S.tm.find(t=>s.includes(norm(t.l)))||S.tm.at(-1);S.tm=S.tm.filter(x=>x!=t);save();drawTm();return t.l+"のタイマーを消しました"}
  if(/あと(何分|どれ|どの)|残り(時間|何分)/.test(s))return S.tm.length?S.tm.map(t=>t.end<=Date.now()?t.l+"、時間です":`${t.l}、あと${left(t)}`).join("。"):"動いているタイマーはありません";
+ if(/速さ|早さ|はやさ|すぴーど|ゆっくり|遅く|おそく|速く|早く|はやく/.test(s)&&s.length<=18){
+  if(m=s.match(/[1-5](?!\d|番)/))return setSp(+m[0]);if(/普通|ふつう|元/.test(s))return setSp(3);
+  const d=/ゆっくり|遅|おそ/.test(s)?-1:/速く|早く|はやく|上げ|あげ/.test(s)?1:/下げ|さげ|落と/.test(s)?-1:0;
+  return d?setSp(/1番|いちばん|最/.test(s)?(d>0?5:1):sp+d):`今は、速さ${sp}、${SPN[sp]}です。1から5まで選べます。速さ4、のように言ってください`}
+ if(/めにゅー|切り?(替|換|か)え/.test(s)){const m=menus.filter(m=>m&&s.includes(norm(m))).sort((x,y)=>y.length-x.length)[0]??(/基本|元の/.test(s)?"":null);
+  if(m==null)return`今は、${mName(menu)}のメニューです。`+(menus.length>1?`選べるのは、${menus.map(mName).join("、")}です。切り替えるなら、${mName(menus.find(x=>x!=menu))}のメニューにして、と言ってください`:"ほかのメニューは、まだありません");
+  if(m==menu)return"今、そのメニューです";
+  if(S.tm.some(t=>t.end>Date.now())){pend={at:Date.now(),f:()=>load(1,m)};return`動いているタイマーがあります。切り替えると鳴りません。${mName(m)}に切り替えてよければ、はい、と言ってください`}
+  load(1,m);return}
  if(/最初から/.test(s)){const p=M.phs.find(p=>s.includes(p))||c.ph;pend={at:Date.now(),f:()=>reset(p)};return PHN[p]+"の、進み具合と時間の記録を消して、最初から始めます。よければ、はい、と言ってください"}
  if(/しーと|読み(直|なお)し/.test(s)&&/読|更新/.test(s)){load(1);return}
  if(/休憩|中断|ちょっと待/.test(s)){tick();save();return"時間を止めました。再開、と言えば続きから始めます"}
@@ -344,7 +366,7 @@ function answer(raw){
   if(/^(1つ|ひとつ)?(戻|もど)|^(1つ|ひとつ)?前(の|に|へ|は|$)/.test(s)){back();return}
   if(/今(どこ|何|なに)|いま(どこ|なに)/.test(s)){again();return}}
  // 材料と品
- let rest=s;const recs=[];RA.map((a,i)=>[a,KEYS[i]]).forEach(([a,k])=>{const w=a.filter(w=>rest.includes(w)).sort((x,y)=>y.length-x.length)[0];if(w){const r=M.recs.find(r=>r.k.includes(k));if(r)recs.push([w,r])}});
+ let rest=s;const recs=[];RA.map((a,i)=>[a,KEYS[i]]).forEach(([a,k])=>{const w=a.filter(w=>rest.includes(w)).sort((x,y)=>y.length-x.length)[0];if(w){const r=M.recs.find(r=>r.k.includes(k));if(r)recs.push([w,r])}});for(const r of M.recs)if(!recs.some(x=>x[1]==r)){const n=norm(r.s);let w="";for(let i=n.length;i>1&&!w;i--)if(rest.includes(n.slice(0,i)))w=n.slice(0,i);if(w)recs.push([w,r])}
  const ask=/何|いくつ|いくら|どれ|どの|量|は$|って$|ぐらむ|みり/.test(s),all=/材料|分量|調味料|全部/.test(s);
  if(recs.length&&/手順|作り方|飛|移|から|に行|進/.test(s)&&!all){const r=recs[0][1],i=M.flow.findIndex(f=>f.ph==c.ph&&f.recs.length==1&&f.recs[0]==r&&!S.done[f.key]);if(i<0)return`${c.ph}に、${r.s}の残りの作業はありません`;S.ret=null;to(i);return}
  // 「たまごのマヨは」のように品と材料があれば、品の名前を除いてから材料を探す
@@ -367,20 +389,30 @@ $("f").onsubmit=e=>{e.preventDefault();const v=$("q").value.trim();if(!v)return;
 let tab=1;
 function logText(){return M.phs.flatMap(p=>{const l=inPh(p).filter(f=>S.log[f.key]>=1000);return l.length?[p+"　合計"+mins(l.reduce((a,f)=>a+S.log[f.key],0)),...l.map(f=>`${p}${f.no}\t${f.s}\t${f.w}\t${(S.log[f.key]/60000).toFixed(1)}分`)]:[]}).join("\n")}
 function list(){
- for(const i of[1,2,3])$("t"+i).setAttribute("aria-pressed",tab==i);
+ for(const i of[1,2,3,4])$("t"+i).setAttribute("aria-pressed",tab==i);
  const o=[];
  if(tab==1){
-  const b=el("button","シートを読み直す","wide");b.onclick=async()=>{b.textContent="読んでいます";await load();list()};const g=el("button","つなぎ先を変える","wide");g.onclick=()=>{$("dl").close();setup()};o.push(el("p",$("src").textContent),b,g);
+  const b=el("button","シートを読み直す","wide");b.onclick=async()=>{b.textContent="読んでいます";await load();list()};o.push(el("p",$("src").textContent),b);
   if(M.warn.length){o.push(el("h2","シートで確かめる所"));const u=el("ul",null,"wn");u.append(...M.warn.map(w=>el("li",w)));o.push(u)}
   for(const p of M.phs){const l=el("ol");M.flow.forEach((f,i)=>{if(f.ph!=p)return;const x=el("li"),b=el("button",`${S.done[f.key]?"✓ ":""}${f.no}　${f.s}：${f.w}`);if(i==S.i)b.setAttribute("aria-current","step");b.onclick=()=>{$("dl").close();S.ret=null;delete S.done[f.key];to(i)};x.append(b);l.append(x)});o.push(el("h2",PHN[p]),l)}}
  if(tab==2)for(const r of M.recs){const u=el("ul",null,"am"),seen=new Set();for(const s of Object.values(r.st)){if(!s.mat||s.q==null||seen.has(s.mat))continue;seen.add(s.mat);const x=s.t.split("。").find(x=>x.includes("残り"));u.append(li({...s,recs:[r]},s.mat+(x?"（"+x+"）":"")))}o.push(el("h2",r.n+(r.n.includes("共通")?"":"　"+S.n+"人前")),u)}
  if(tab==3){clock();const t=logText();o.push(el("p","作業ごとに、かかった時間を自動で残しています。「休憩」と言うと止まり、「再開」で続きから計ります。"));
   if(t){const b=el("button","記録をコピー","wide"),a=el("textarea");a.readOnly=true;a.value=t;a.rows=Math.min(24,t.split("\n").length+1);b.onclick=async()=>{try{await navigator.clipboard.writeText(t);b.textContent="コピーしました"}catch{a.focus();a.select();b.textContent="下の文を長押しでコピーしてください"}};o.push(b,a)}else o.push(el("p","まだ記録がありません。"))}
+ if(tab==4){const g=el("div",null,"sp");g.setAttribute("role","group");g.setAttribute("aria-label","読み上げの速さ");
+  for(let n=1;n<6;n++){const b=el("button",n);b.setAttribute("aria-label",`速さ${n}、${SPN[n]}`);b.setAttribute("aria-pressed",n==sp);b.onclick=()=>{const t=setSp(n);list();say(t)};g.append(b)}
+  o.push(el("h2","読み上げの速さ"),g,el("p",`${sp}：${SPN[sp]}。「もっとゆっくり」「速さ4」と声でも変えられます。`),el("h2","メニュー"),el("p","仕込むメニューを選びます。進み具合と時間の記録は、メニューごとに残ります。"));const l=el("ol");
+  for(const m of menus){const x=el("li"),b=el("button",mName(m));if(m==menu)b.setAttribute("aria-current","true");b.onclick=async()=>{if(m==menu){$("dl").close();return}
+   if(!b.dataset.a&&S.tm.some(t=>t.end>Date.now())){b.dataset.a=1;b.textContent=mName(m)+"　動いているタイマーは鳴らなくなります。よければ、もう一度押してください";return}
+   b.textContent=mName(m)+"　読んでいます";await load(0,m);if(menu==m)$("dl").close();else{list();$("ls").prepend(el("p",src.err))}};x.append(b);l.append(x)}
+  const b=el("button","シートを読み直す","wide");b.onclick=async()=>{b.textContent="読んでいます";await load();list()};
+  o.push(l,b,el("h2","メニューを増やすには"),el("p",`シートで「${NAMES.flow}」と「${NAMES.rec}」を複製し、名前の後ろに同じ言葉を付けます。例：「${NAMES.flow}_春」と「${NAMES.rec}_春」。「シートを読み直す」を押すと、ここに出ます。`));
+  if(alone.length){const u=el("ul",null,"wn");u.append(...alone.map(n=>el("li",`「${n}」は、組になるタブがないので選べません`)));o.push(el("h2","シートで確かめる所"),u)}}
+ if(tab==4)o.push(el("h2","シートとの接続"),el("p",$("src").textContent),Object.assign(el("button","つなぎ先を変える","wide"),{onclick(){$("dl").close();setup()}}));
  $("ls").replaceChildren(...o)}
 $("open").onclick=()=>{if(!M)return;list();$("dl").showModal();$("ls").querySelector("[aria-current]")?.scrollIntoView({block:"center"})};
-for(const i of[1,2,3])$("t"+i).onclick=()=>{tab=i;list()};$("x").onclick=()=>$("dl").close();
+for(const i of[1,2,3,4])$("t"+i).onclick=()=>{tab=i;list();$("dl").scrollTop=0};$("x").onclick=()=>$("dl").close();
 document.addEventListener("visibilitychange",()=>{if(document.hidden){tick();save()}else if(M&&on)S.t0=Date.now()});
-{const c=store.get(DKEY);if(c)try{use(c,0)}catch{}}
+{const c=store.get(mk(DKEY));if(c)try{use(c,0)}catch{}}
 if(!M&&!conf)setup();
 drawTm();if(conf)load();
 
